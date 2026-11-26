@@ -47,7 +47,8 @@ final class FormTutorialDiagram {
             int lift = lesson.diagram() == FormTutorialLessons.Diagram.FLIGHT
                     ? (int) (Math.sin(phase * Math.PI) * 10) : 0;
             int baseline = tall ? cy + 16 : y + height - 18;
-            InventoryScreen.renderEntityInInventoryFollowsAngle(c, start,
+            // Fabric 的 drawEntity(..., float mouseX, float mouseY, ...) 对应 FollowsMouse（内部 atan）
+            InventoryScreen.renderEntityInInventoryFollowsMouse(c, start,
                     baseline - Math.min(lift, tall ? 10 : 3), size, -15, -2, client.player);
         }
         ItemStack summoned = lesson.id().equals("vex") || lesson.id().equals("bell_raid") ? VEX : WOLF;

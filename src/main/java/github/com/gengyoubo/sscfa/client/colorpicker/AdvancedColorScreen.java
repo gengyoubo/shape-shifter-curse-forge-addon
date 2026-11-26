@@ -433,7 +433,9 @@ public class AdvancedColorScreen extends Screen {
         if (player != null) {
             int cx = previewX + previewW / 2;
             int cy = previewY + previewH - 4;
-            InventoryScreen.renderEntityInInventoryFollowsAngle(ctx, cx, cy, 40,
+            // 与生存物品栏相同：FollowsMouse 接收像素偏移并自行 atan；FollowsAngle 要的是已 atan 的角度，
+            // 直接传像素偏移会把模型转上百度，鼠标一动就乱翻
+            InventoryScreen.renderEntityInInventoryFollowsMouse(ctx, cx, cy, 40,
                     (float) (cx - mouseX), (float) (cy - 50 - mouseY), player);
         }
 

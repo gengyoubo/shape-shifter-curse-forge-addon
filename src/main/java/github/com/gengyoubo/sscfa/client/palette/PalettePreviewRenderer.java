@@ -65,10 +65,10 @@ public final class PalettePreviewRenderer {
         }
     }
 
-    /** 复刻原版的鼠标跟随旋转。 */
+    /** 复刻原版生存物品栏的鼠标跟随旋转（FollowsMouse 接收像素偏移；FollowsAngle 要已 atan 的角度）。 */
     private static void drawEntityFollowMouse(GuiGraphics context, int x, int y, int size,
                                               int mouseX, int mouseY, LivingEntity entity) {
-        InventoryScreen.renderEntityInInventoryFollowsAngle(context, x, y, size,
+        InventoryScreen.renderEntityInInventoryFollowsMouse(context, x, y, size,
                 (float) (x - mouseX), (float) (y - 50 - mouseY), entity);
     }
 }
