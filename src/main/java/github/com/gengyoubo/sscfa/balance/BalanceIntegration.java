@@ -19,6 +19,7 @@ import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -139,14 +140,20 @@ public final class BalanceIntegration {
     private static synchronized void checkSyncDeadlines(MinecraftServer srv) {
         if (srv.getTickCount() % 20 != 0 || syncDeadlines.isEmpty()) return;
         long now = System.nanoTime();
-        for (ServerPlayer player : srv.getPlayerList().getPlayers()) {
+        // 断开连接会在主线程同步执行 PlayerList.remove，修改正在遍历的玩家列表（issue #3 的 CME），
+        // 所以先收集超时玩家，遍历结束后再断开
+        List<ServerPlayer> timedOut = new ArrayList<>();
+        for (ServerPlayer player : List.copyOf(srv.getPlayerList().getPlayers())) {
             Long deadline = syncDeadlines.get(player.getUUID());
             if (deadline == null) continue;
             if (isPlayerReady(player)) syncDeadlines.remove(player.getUUID());
             else if (now > deadline) {
                 syncDeadlines.remove(player.getUUID());
-                player.connection.disconnect(Component.literal("SSCA configuration sync timed out; check client/server mod versions."));
+                timedOut.add(player);
             }
+        }
+        for (ServerPlayer player : timedOut) {
+            player.connection.disconnect(Component.literal("SSCA configuration sync timed out; check client/server mod versions."));
         }
     }
 
@@ -170,7 +177,8 @@ public final class BalanceIntegration {
             pendingTree = null;
         }
         PARTICIPANTS.forEach(SyncParticipant::commitPending);
-        for (ServerPlayer player : srv.getPlayerList().getPlayers()) sendSequenceTo(player);
+        // sendSequenceTo 可能断开不兼容的客户端（同步修改玩家列表），遍历快照
+        for (ServerPlayer player : List.copyOf(srv.getPlayerList().getPlayers())) sendSequenceTo(player);
     }
 
     public static synchronized void onPlayerReady(ServerPlayer player) {
